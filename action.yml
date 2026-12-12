@@ -1,0 +1,31 @@
+name: ClipScript Subtitle Check
+description: Check SRT and WebVTT files on your runner. Flag overlaps, out-of-order cues, empty captions and fast lines in a pull request.
+author: kevinwowo
+branding:
+  icon: message-square
+  color: orange
+inputs:
+  directory:
+    description: Subtitle directory relative to the checked-out workspace
+    default: captions
+  max-cps:
+    description: Reading speed threshold in characters per second, from 1 to 100
+    default: '20'
+  strict:
+    description: Fail on timing or text flags. Invalid files always fail.
+    default: 'true'
+  show-link:
+    description: Include a link to create captions on ClipScript in the job summary
+    default: 'false'
+outputs:
+  files:
+    description: Number of subtitle files checked
+  cues:
+    description: Number of parsed cues
+  issues:
+    description: Number of timing and text flags across parsed files
+  invalid:
+    description: Number of unsupported or malformed files
+runs:
+  using: node24
+  main: index.mjs

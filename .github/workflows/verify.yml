@@ -1,0 +1,33 @@
+name: Verify the action
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --test
+      - uses: ./
+        id: review
+        with:
+          directory: examples
+          strict: 'false'
+      - name: Verify the four outputs
+        env:
+          FILES: ${{ steps.review.outputs.files }}
+          CUES: ${{ steps.review.outputs.cues }}
+          ISSUES: ${{ steps.review.outputs.issues }}
+          INVALID: ${{ steps.review.outputs.invalid }}
+        run: |
+          test "$FILES,$CUES,$ISSUES,$INVALID" = '2,6,1,0'
+      - name: Check a clean file in strict mode
+        run: |
+          mkdir clean
+          cp examples/clean.vtt clean/
+      - uses: ./
+        with:
+          directory: clean
